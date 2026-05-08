@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
-import { StyleSheet, View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Image } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Image, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Send, ArrowLeft, MoreVertical, Users } from 'lucide-react-native';
+import { Send, ArrowLeft, MoreVertical, Users, Info } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { GlowBackground } from '../../src/shared/components/GlowBackground';
+import { communityRepository, ICommunity } from '../../src/features/communities/Community.repository';
+import { Colors } from '../../constants/theme';
 
 const MOCK_MESSAGES = [
   { id: '1', user: 'Ahmet', text: 'Selam millet! Yarınki Afterlife etkinliğine kimler geliyor?', time: '14:20', isMe: false },
@@ -17,8 +19,19 @@ const MOCK_MESSAGES = [
 export default function CommunityDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
+  const [community, setCommunity] = useState<ICommunity | null>(null);
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState(MOCK_MESSAGES);
+
+  useEffect(() => {
+    const fetchCommunity = async () => {
+      if (typeof id === 'string') {
+        const data = await communityRepository.get_one(id);
+        setCommunity(data);
+      }
+    };
+    fetchCommunity();
+  }, [id]);
 
   const sendMessage = () => {
     if (!message.trim()) return;
@@ -35,61 +48,81 @@ export default function CommunityDetailScreen() {
 
   const renderMessage = ({ item }: any) => (
     <View style={[styles.messageRow, item.isMe ? styles.myMessageRow : styles.otherMessageRow]}>
-      {!item.isMe && <View style={styles.avatarSmall}><Text style={styles.avatarTextSmall}>{item.user.charAt(0)}</Text></View>}
-      <View style={[styles.bubble, item.isMe ? styles.myBubble : styles.otherBubble]}>
-        {!item.isMe && <Text style={styles.userName}>{item.user}</Text>}
-        <Text style={[styles.messageText, item.isMe ? styles.myText : styles.otherText]}>{item.text}</Text>
-        <Text style={styles.messageTime}>{item.time}</Text>
+      {!item.isMe && (
+        <View style={styles.avatarSmall}>
+          <Text style={styles.avatarTextSmall}>{item.user.charAt(0)}</Text>
+        </View>
+      )}
+      <View style={[styles.bubbleWrapper, item.isMe ? styles.myBubbleWrapper : styles.otherBubbleWrapper]}>
+        <View style={[styles.bubble, item.isMe ? styles.myBubble : styles.otherBubble]}>
+          {!item.isMe && <Text style={styles.userName}>{item.user}</Text>}
+          <Text style={[styles.messageText, item.isMe ? styles.myText : styles.otherText]}>{item.text}</Text>
+          <Text style={[styles.messageTime, item.isMe ? styles.myTime : styles.otherTime]}>{item.time}</Text>
+        </View>
       </View>
     </View>
   );
 
   return (
     <View style={styles.container}>
-      <GlowBackground />
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <ArrowLeft size={24} color="#fff" />
-          </TouchableOpacity>
-          <View style={styles.headerInfo}>
-            <Text style={styles.communityTitle}>Modifiye & Drift TR</Text>
-            <View style={styles.onlineInfo}>
-              <View style={styles.onlineDot} />
-              <Text style={styles.onlineText}>24 Üye Çevrimiçi</Text>
+      <ImageBackground 
+        source={{ uri: community?.imageUrl || 'https://images.unsplash.com/photo-1540575861501-7ad0582373f0' }} 
+        style={styles.bgImage}
+        blurRadius={20}
+      >
+        <View style={styles.overlay} />
+        <SafeAreaView style={styles.safeArea}>
+          {/* Header */}
+          <BlurView intensity={20} tint="dark" style={styles.header}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+              <ArrowLeft size={24} color="#fff" />
+            </TouchableOpacity>
+            
+            <View style={styles.headerInfo}>
+              <Text style={styles.communityTitle} numberOfLines={1}>{community?.name || 'Yükleniyor...'}</Text>
+              <View style={styles.onlineInfo}>
+                <View style={styles.onlineDot} />
+                <Text style={styles.onlineText}>24 Üye Çevrimiçi</Text>
+              </View>
             </View>
-          </View>
-          <TouchableOpacity style={styles.moreBtn}>
-            <MoreVertical size={24} color="#fff" />
-          </TouchableOpacity>
-        </View>
 
-        <FlatList
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={renderMessage}
-          contentContainerStyle={styles.chatList}
-          showsVerticalScrollIndicator={false}
-        />
-
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={10}>
-          <BlurView intensity={30} tint="dark" style={styles.inputWrapper}>
-            <TextInput 
-              style={styles.input} 
-              placeholder="Mesajınızı yazın..." 
-              placeholderTextColor="#94a3b8"
-              value={message}
-              onChangeText={setMessage}
-              multiline
-            />
-            <TouchableOpacity style={styles.sendBtn} onPress={sendMessage}>
-              <LinearGradient colors={['#3b82f6', '#8b5cf6']} style={styles.sendBtnGradient}>
-                <Send size={20} color="#fff" />
-              </LinearGradient>
+            <TouchableOpacity style={styles.infoBtn}>
+              <Info size={22} color="#fff" />
             </TouchableOpacity>
           </BlurView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+
+          <FlatList
+            data={messages}
+            keyExtractor={(item) => item.id}
+            renderItem={renderMessage}
+            contentContainerStyle={styles.chatList}
+            showsVerticalScrollIndicator={false}
+          />
+
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={10}>
+            <BlurView intensity={40} tint="dark" style={styles.inputWrapper}>
+              <TextInput 
+                style={styles.input} 
+                placeholder="Mesajınızı yazın..." 
+                placeholderTextColor="rgba(255,255,255,0.4)"
+                value={message}
+                onChangeText={setMessage}
+                multiline
+              />
+              <TouchableOpacity style={styles.sendBtn} onPress={sendMessage}>
+                <LinearGradient 
+                  colors={[Colors.dark.primary, Colors.dark.secondary]} 
+                  style={styles.sendBtnGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                >
+                  <Send size={20} color="#fff" />
+                </LinearGradient>
+              </TouchableOpacity>
+            </BlurView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </ImageBackground>
     </View>
   );
 }
@@ -97,6 +130,14 @@ export default function CommunityDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#000',
+  },
+  bgImage: {
+    flex: 1,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(15, 15, 18, 0.85)',
   },
   safeArea: {
     flex: 1,
@@ -104,22 +145,32 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 15,
+    paddingHorizontal: 15,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomColor: 'rgba(255,255,255,0.08)',
+    marginHorizontal: 10,
+    marginTop: 5,
+    borderRadius: 20,
+    overflow: 'hidden',
   },
   backBtn: {
-    padding: 5,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.1)',
   },
   headerInfo: {
     flex: 1,
-    marginLeft: 15,
+    marginLeft: 12,
   },
   communityTitle: {
     fontSize: 18,
     fontWeight: '800',
     color: '#fff',
+    letterSpacing: 0.3,
   },
   onlineInfo: {
     flexDirection: 'row',
@@ -132,20 +183,28 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: '#10b981',
     marginRight: 6,
+    shadowColor: '#10b981',
+    shadowRadius: 4,
+    shadowOpacity: 0.5,
   },
   onlineText: {
     fontSize: 12,
-    color: '#94a3b8',
+    color: 'rgba(255,255,255,0.5)',
     fontWeight: '600',
   },
-  moreBtn: {
-    padding: 5,
+  infoBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   chatList: {
     padding: 20,
+    paddingTop: 10,
   },
   messageRow: {
-    marginBottom: 20,
+    marginBottom: 16,
     flexDirection: 'row',
     alignItems: 'flex-end',
   },
@@ -156,66 +215,85 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   avatarSmall: {
-    width: 32,
-    height: 32,
+    width: 34,
+    height: 34,
     borderRadius: 12,
     backgroundColor: 'rgba(255,255,255,0.1)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 8,
+    marginRight: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   avatarTextSmall: {
     color: '#fff',
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: '800',
+  },
+  bubbleWrapper: {
+    maxWidth: '80%',
+  },
+  myBubbleWrapper: {
+    alignItems: 'flex-end',
+  },
+  otherBubbleWrapper: {
+    alignItems: 'flex-start',
   },
   bubble: {
-    maxWidth: '80%',
     padding: 12,
-    borderRadius: 20,
+    paddingHorizontal: 16,
+    borderRadius: 22,
   },
   myBubble: {
-    backgroundColor: '#8b5cf6',
+    backgroundColor: Colors.dark.primary,
     borderBottomRightRadius: 4,
   },
   otherBubble: {
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderBottomLeftRadius: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(255,255,255,0.05)',
   },
   userName: {
     fontSize: 12,
-    fontWeight: 'bold',
-    color: '#3b82f6',
+    fontWeight: '800',
+    color: Colors.dark.secondary,
     marginBottom: 4,
   },
   messageText: {
     fontSize: 15,
     lineHeight: 20,
-  },
-  myText: {
     color: '#fff',
   },
+  myText: {
+    fontWeight: '500',
+  },
   otherText: {
-    color: '#e2e8f0',
+    color: '#E2E8F0',
   },
   messageTime: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.6)',
+    marginTop: 4,
+    fontWeight: '500',
+  },
+  myTime: {
+    color: 'rgba(255,255,255,0.7)',
     alignSelf: 'flex-end',
-    marginTop: 5,
+  },
+  otherTime: {
+    color: 'rgba(255,255,255,0.4)',
+    alignSelf: 'flex-start',
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 15,
-    paddingVertical: 10,
-    marginHorizontal: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginHorizontal: 15,
     marginBottom: 20,
-    borderRadius: 24,
+    borderRadius: 28,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(255,255,255,0.12)',
     overflow: 'hidden',
   },
   input: {
@@ -223,15 +301,19 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     maxHeight: 100,
+    paddingHorizontal: 12,
   },
   sendBtn: {
-    marginLeft: 10,
+    marginLeft: 8,
   },
   sendBtnGradient: {
     width: 44,
     height: 44,
-    borderRadius: 15,
+    borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
+    shadowColor: Colors.dark.primary,
+    shadowRadius: 6,
+    shadowOpacity: 0.4,
   },
 });

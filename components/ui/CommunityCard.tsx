@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, Image, Pressable } from 'react-native';
+import { View, StyleSheet, Image, Pressable, Dimensions } from 'react-native';
 import { ThemedText } from '../themed-text';
 import { Colors } from '../../constants/theme';
 import { Ionicons } from '@expo/vector-icons';
-import { GradientView } from './GradientView';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 
 interface CommunityCardProps {
   name: string;
@@ -15,6 +16,8 @@ interface CommunityCardProps {
   onPress?: () => void;
 }
 
+const { width } = Dimensions.get('window');
+
 export const CommunityCard: React.FC<CommunityCardProps> = ({
   name,
   description,
@@ -25,116 +28,152 @@ export const CommunityCard: React.FC<CommunityCardProps> = ({
   onPress,
 }) => {
   return (
-    <Pressable style={styles.card} onPress={onPress}>
-      <View style={styles.header}>
-        <View style={styles.iconContainer}>
-          {image ? (
-            <Image source={{ uri: image }} style={styles.image} />
-          ) : (
-            <GradientView style={styles.placeholderIcon}>
-              <Ionicons name="people" size={24} color="#FFF" />
-            </GradientView>
-          )}
-        </View>
-        
-        <View style={styles.titleContainer}>
-          <ThemedText type="subtitle" style={styles.name}>{name}</ThemedText>
-          <View style={styles.memberRow}>
-            <Ionicons name="person-outline" size={12} color={Colors.dark.icon} />
-            <ThemedText style={styles.memberText}>{memberCount} Üye</ThemedText>
-          </View>
-        </View>
+    <Pressable 
+      style={({ pressed }) => [
+        styles.cardContainer,
+        pressed && { transform: [{ scale: 0.98 }] }
+      ]} 
+      onPress={onPress}
+    >
+      {/* Background Image / Placeholder */}
+      <View style={styles.imageWrapper}>
+        {image ? (
+          <Image source={{ uri: image }} style={styles.bgImage} />
+        ) : (
+          <LinearGradient 
+            colors={[Colors.dark.primary, Colors.dark.secondary]} 
+            style={styles.bgImage}
+          />
+        )}
+        <LinearGradient 
+          colors={['transparent', 'rgba(15,15,18,0.9)', '#0F0F12']} 
+          style={styles.overlay}
+        />
       </View>
 
-      <ThemedText numberOfLines={2} style={styles.description}>{description}</ThemedText>
-
-      <View style={styles.footer}>
-        {isJoined ? (
-          <View style={styles.joinedBadge}>
-            <Ionicons name="checkmark-circle" size={16} color={Colors.dark.secondary} />
-            <ThemedText style={styles.joinedText}>Katılındı</ThemedText>
+      <View style={styles.content}>
+        <View style={styles.topRow}>
+          <View style={styles.titleArea}>
+            <ThemedText style={styles.name}>{name}</ThemedText>
+            <View style={styles.memberBadge}>
+              <Ionicons name="people" size={14} color={Colors.dark.secondary} />
+              <ThemedText style={styles.memberText}>{memberCount} Üye</ThemedText>
+            </View>
           </View>
-        ) : (
-          <Pressable onPress={onJoin} style={({ pressed }) => [
-            styles.joinButton,
-            pressed && { opacity: 0.8 }
-          ]}>
-            <GradientView style={styles.joinGradient}>
-              <ThemedText style={styles.joinButtonText}>Katıl</ThemedText>
-            </GradientView>
-          </Pressable>
-        )}
+          
+          <View style={styles.actionArea}>
+            {isJoined ? (
+              <BlurView intensity={20} tint="light" style={styles.joinedBadge}>
+                <Ionicons name="checkmark-done" size={16} color={Colors.dark.secondary} />
+                <ThemedText style={styles.joinedText}>Katılındı</ThemedText>
+              </BlurView>
+            ) : (
+              <Pressable onPress={onJoin}>
+                <LinearGradient 
+                  colors={[Colors.dark.primary, Colors.dark.accent]} 
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.joinBtn}
+                >
+                  <ThemedText style={styles.joinBtnText}>Katıl</ThemedText>
+                </LinearGradient>
+              </Pressable>
+            )}
+          </View>
+        </View>
+
+        <ThemedText numberOfLines={2} style={styles.description}>
+          {description}
+        </ThemedText>
       </View>
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: Colors.dark.cardBackground,
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: Colors.dark.border,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  iconContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 15,
+  cardContainer: {
+    height: 180,
+    borderRadius: 24,
+    marginBottom: 20,
+    backgroundColor: '#1E1E26',
     overflow: 'hidden',
-    marginRight: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
   },
-  image: {
+  imageWrapper: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  bgImage: {
     width: '100%',
-    height: '100%',
+    height: '120%', // Slightly larger for parallax-like effect if needed
+    opacity: 0.6,
   },
-  placeholderIcon: {
-    justifyContent: 'center',
-    alignItems: 'center',
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
-  titleContainer: {
+  content: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: 20,
+  },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    marginBottom: 10,
+  },
+  titleArea: {
     flex: 1,
   },
   name: {
-    fontSize: 16,
-    color: Colors.dark.text,
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFF',
+    letterSpacing: 0.5,
+    marginBottom: 4,
   },
-  memberRow: {
+  memberBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 2,
+    gap: 6,
+    backgroundColor: 'rgba(0, 210, 255, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    alignSelf: 'flex-start',
   },
   memberText: {
     fontSize: 12,
-    color: Colors.dark.icon,
+    fontWeight: '600',
+    color: Colors.dark.secondary,
+  },
+  actionArea: {
+    marginLeft: 10,
   },
   description: {
     fontSize: 14,
-    color: Colors.dark.icon,
+    color: 'rgba(255,255,255,0.7)',
     lineHeight: 20,
-    marginBottom: 16,
   },
-  footer: {
-    alignItems: 'flex-end',
+  joinBtn: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 14,
+    shadowColor: Colors.dark.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
-  joinButton: {
-    width: 100,
-    height: 36,
-    borderRadius: 18,
-    overflow: 'hidden',
-  },
-  joinGradient: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  joinButtonText: {
+  joinBtnText: {
     color: '#FFF',
     fontWeight: '700',
     fontSize: 14,
@@ -142,15 +181,17 @@ const styles = StyleSheet.create({
   joinedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: 'rgba(0, 210, 255, 0.1)',
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 210, 255, 0.3)',
+    overflow: 'hidden',
   },
   joinedText: {
     color: Colors.dark.secondary,
-    fontWeight: '600',
+    fontWeight: '700',
     fontSize: 13,
   },
 });

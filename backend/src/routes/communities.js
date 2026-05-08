@@ -1,10 +1,15 @@
 import express from 'express';
 const router = express.Router();
 
-// Mock veritabanı (Mevcut yapı bozulmasın diye şimdilik basit tutuyoruz)
+// Mock veritabanı
 let communities = [
-  { id: '1', name: 'Modifiye & Drift TR', description: 'JDM, modifiye ve drift tutkunları.', members: [], imageUrl: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70' },
-  { id: '2', name: 'AI & Future Tech', description: 'Yapay zeka ve makine öğrenmesi.', members: [], imageUrl: 'https://images.unsplash.com/photo-1540575861501-7ad0582373f0' }
+  { id: '1', name: 'Modifiye & Drift TR', description: 'JDM, modifiye ve drift tutkunları için buluşma noktası.', members: [], imageUrl: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800' },
+  { id: '2', name: 'AI & Future Tech', description: 'Yapay zeka, makine öğrenmesi ve gelecek teknolojileri.', members: [], imageUrl: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800' },
+  { id: '3', name: 'İstanbul Gurme Kaşifleri', description: 'Şehrin gizli lezzet duraklarını beraber keşfediyoruz.', members: [], imageUrl: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800' },
+  { id: '4', name: 'Kadraj Tutkunları', description: 'Sokak fotoğrafçılığı ve teknik ipuçları.', members: [], imageUrl: 'https://images.unsplash.com/photo-1452784444945-3f422708fe5e?w=800' },
+  { id: '5', name: 'Doğa ve Kampçılık', description: 'Hafta sonu kaçamakları ve trekking rotaları.', members: [], imageUrl: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800' },
+  { id: '6', name: 'Pikap & Vinyl Kültürü', description: 'Plak koleksiyoncuları ve müzik tutkunları.', members: [], imageUrl: 'https://images.unsplash.com/photo-1539375665275-f9ad415ef9ac?w=800' },
+  { id: '7', name: 'E-Spor Arena', description: 'Turnuvalar, takım eşleşmeleri ve oyun dünyası.', members: [], imageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800' }
 ];
 
 let messages = {}; // communityId -> []
