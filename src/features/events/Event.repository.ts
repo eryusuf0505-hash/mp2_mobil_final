@@ -11,6 +11,7 @@ export interface IEvent {
   imageUrl?: string;
   organizer?: string;
   participants?: string[];
+  price?: number;
 }
 
 export class EventRepository extends BaseRepository<IEvent> {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Image, ImageBackground } from 'react-native';
+import { StyleSheet, View, Text, FlatList, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Image, ImageBackground, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -22,6 +22,7 @@ export default function CommunityDetailScreen() {
   const [community, setCommunity] = useState<ICommunity | null>(null);
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState(MOCK_MESSAGES);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchCommunity = async () => {
@@ -35,15 +36,46 @@ export default function CommunityDetailScreen() {
 
   const sendMessage = () => {
     if (!message.trim()) return;
-    const newMsg = {
-      id: Date.now().toString(),
-      user: 'Sen',
-      text: message,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      isMe: true
-    };
-    setMessages([...messages, newMsg]);
+
+    if (editingMessageId) {
+      setMessages(prev => prev.map(m => m.id === editingMessageId ? { ...m, text: message } : m));
+      setEditingMessageId(null);
+    } else {
+      const newMsg = {
+        id: Date.now().toString(),
+        user: 'Sen',
+        text: message,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        isMe: true
+      };
+      setMessages([...messages, newMsg]);
+    }
     setMessage('');
+  };
+
+  const handleLongPress = (item: any) => {
+    if (!item.isMe) return;
+    Alert.alert(
+      'Mesaj Seçenekleri',
+      'Ne yapmak istersiniz?',
+      [
+        { text: 'İptal', style: 'cancel' },
+        { 
+          text: 'Düzenle', 
+          onPress: () => {
+            setEditingMessageId(item.id);
+            setMessage(item.text);
+          }
+        },
+        { 
+          text: 'Sil', 
+          style: 'destructive',
+          onPress: () => {
+            setMessages(prev => prev.filter(m => m.id !== item.id));
+          }
+        }
+      ]
+    );
   };
 
   const renderMessage = ({ item }: any) => (
@@ -53,13 +85,18 @@ export default function CommunityDetailScreen() {
           <Text style={styles.avatarTextSmall}>{item.user.charAt(0)}</Text>
         </View>
       )}
-      <View style={[styles.bubbleWrapper, item.isMe ? styles.myBubbleWrapper : styles.otherBubbleWrapper]}>
+      <TouchableOpacity 
+        activeOpacity={0.8}
+        onPress={() => item.isMe && handleLongPress(item)}
+        onLongPress={() => item.isMe && handleLongPress(item)}
+        style={[styles.bubbleWrapper, item.isMe ? styles.myBubbleWrapper : styles.otherBubbleWrapper]}
+      >
         <View style={[styles.bubble, item.isMe ? styles.myBubble : styles.otherBubble]}>
           {!item.isMe && <Text style={styles.userName}>{item.user}</Text>}
           <Text style={[styles.messageText, item.isMe ? styles.myText : styles.otherText]}>{item.text}</Text>
           <Text style={[styles.messageTime, item.isMe ? styles.myTime : styles.otherTime]}>{item.time}</Text>
         </View>
-      </View>
+      </TouchableOpacity>
     </View>
   );
 
@@ -100,6 +137,14 @@ export default function CommunityDetailScreen() {
           />
 
           <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={10}>
+            {editingMessageId && (
+              <View style={styles.editingBanner}>
+                <Text style={styles.editingText}>Mesajı Düzenliyorsunuz</Text>
+                <TouchableOpacity onPress={() => { setEditingMessageId(null); setMessage(''); }}>
+                  <Text style={styles.cancelEditText}>İptal</Text>
+                </TouchableOpacity>
+              </View>
+            )}
             <BlurView intensity={40} tint="dark" style={styles.inputWrapper}>
               <TextInput 
                 style={styles.input} 
@@ -315,5 +360,24 @@ const styles = StyleSheet.create({
     shadowColor: Colors.dark.primary,
     shadowRadius: 6,
     shadowOpacity: 0.4,
+  },
+  editingBanner: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    marginHorizontal: 15,
+    borderTopLeftRadius: 10,
+    borderTopRightRadius: 10,
+  },
+  editingText: {
+    color: Colors.dark.icon,
+    fontSize: 12,
+  },
+  cancelEditText: {
+    color: '#ff4444',
+    fontSize: 12,
+    fontWeight: 'bold',
   },
 });

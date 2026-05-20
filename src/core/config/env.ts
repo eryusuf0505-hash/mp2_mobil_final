@@ -3,7 +3,7 @@
 
 export const ENV = {
   // Geliştirme aşamasında kendi IP adresinizi buraya yazın
-  DEV_API_URL: 'http://10.217.89.98:3000/api',
+  DEV_API_URL: 'http://10.0.2.2:3000/api',
   PROD_API_URL: 'https://api.yourdomain.com/api', // Gelecekteki prod URL
   IS_DEV: true
 };

@@ -15,7 +15,7 @@ import { GradientView } from '../../components/ui/GradientView';
 import { ThemedText } from '../../components/themed-text';
 import { communityRepository, ICommunity } from '../../src/features/communities/Community.repository';
 import { useAppStore } from '../../src/shared/stores/appStore';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 
 export default function CommunitiesScreen() {
   const router = useRouter();
@@ -39,9 +39,11 @@ export default function CommunitiesScreen() {
     }
   };
 
-  useEffect(() => {
-    fetchCommunities();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchCommunities();
+    }, [])
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);

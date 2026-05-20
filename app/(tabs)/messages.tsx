@@ -10,7 +10,8 @@ import {
   ActivityIndicator,
   Image,
   Modal,
-  StatusBar
+  StatusBar,
+  Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Send, Hash, ChevronLeft, Search, MessageCircle } from 'lucide-react-native';
@@ -24,10 +25,11 @@ import { useRouter } from 'expo-router';
 
 export default function MessagesScreen() {
   const router = useRouter();
-  const { joinedCommunities, messages, addMessage, setMessages, user, fetchJoinedCommunities } = useAppStore();
+  const { joinedCommunities, messages, addMessage, setMessages, editMessage, deleteMessage, user, fetchJoinedCommunities } = useAppStore();
   const [activeCommunityId, setActiveCommunityId] = useState<string | null>(null);
   const [inputText, setInputText] = useState('');
   const [loadingMessages, setLoadingMessages] = useState(false);
+  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
   const flatListRef = useRef<FlatList>(null);
 
   const activeCommunity = joinedCommunities.find(c => c.id === activeCommunityId);
@@ -62,6 +64,12 @@ export default function MessagesScreen() {
     const content = inputText.trim();
     setInputText('');
 
+    if (editingMessageId) {
+      editMessage(activeCommunityId, editingMessageId, content);
+      setEditingMessageId(null);
+      return;
+    }
+
     // Optimistic UI update
     const tempId = Date.now().toString();
     const newMessage: any = {
@@ -78,6 +86,31 @@ export default function MessagesScreen() {
     } catch (error) {
       console.error('Error sending message:', error);
     }
+  };
+
+  const handleMessagePress = (item: any) => {
+    if (item.sender !== user?.name) return;
+    Alert.alert(
+      'Mesaj Seçenekleri',
+      'Ne yapmak istersiniz?',
+      [
+        { text: 'İptal', style: 'cancel' },
+        { 
+          text: 'Düzenle', 
+          onPress: () => {
+            setEditingMessageId(item.id);
+            setInputText(item.content);
+          }
+        },
+        { 
+          text: 'Sil', 
+          style: 'destructive',
+          onPress: () => {
+            if (activeCommunityId) deleteMessage(activeCommunityId, item.id);
+          }
+        }
+      ]
+    );
   };
 
   // Inbox Item (Topluluk Listesi)
@@ -178,6 +211,7 @@ export default function MessagesScreen() {
                     sender={item.sender}
                     isMe={item.sender === user?.name}
                     timestamp={item.timestamp || '12:00'}
+                    onPress={() => handleMessagePress(item)}
                   />
                 )}
                 contentContainerStyle={styles.messageList}
@@ -190,6 +224,14 @@ export default function MessagesScreen() {
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
               >
+                {editingMessageId && (
+                  <View style={styles.editingBanner}>
+                    <ThemedText style={styles.editingText}>Mesajı Düzenliyorsunuz</ThemedText>
+                    <TouchableOpacity onPress={() => { setEditingMessageId(null); setInputText(''); }}>
+                      <ThemedText style={styles.cancelEditText}>İptal</ThemedText>
+                    </TouchableOpacity>
+                  </View>
+                )}
                 <View style={styles.inputArea}>
                   <View style={styles.inputWrapper}>
                     <TextInput 
@@ -407,5 +449,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 10,
-  }
+  },
+  editingBanner: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  editingText: {
+    color: Colors.dark.icon,
+    fontSize: 12,
+  },
+  cancelEditText: {
+    color: '#ff4444',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
 });

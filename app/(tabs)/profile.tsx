@@ -11,15 +11,19 @@ import {
   Bell, 
   LogOut,
   ChevronRight,
-  Heart
+  Heart,
+  Shield
 } from 'lucide-react-native';
 import { Colors } from '../../constants/theme';
 import { GradientView } from '../../components/ui/GradientView';
 import { ThemedText } from '../../components/themed-text';
 import { useAppStore } from '../../src/shared/stores/appStore';
 
+import { useRouter } from 'expo-router';
+
 export default function ProfileScreen() {
   const { user, joinedCommunities } = useAppStore();
+  const router = useRouter();
 
   const stats = [
     { label: 'Etkinlik', value: '12', icon: <Calendar size={18} color={Colors.dark.primary} /> },
@@ -35,6 +39,7 @@ export default function ProfileScreen() {
           <TouchableOpacity 
             key={index} 
             style={[styles.menuItem, index === items.length - 1 && { borderBottomWidth: 0 }]}
+            onPress={item.onPress}
           >
             <View style={[styles.iconBox, { backgroundColor: 'rgba(255,255,255,0.05)' }]}>
               {item.icon}
@@ -99,6 +104,7 @@ export default function ProfileScreen() {
           <MenuSection 
             title="Güvenlik & Ayarlar" 
             items={[
+              { label: 'Admin Paneli', icon: <Shield size={20} color="#8b5cf6" />, onPress: () => router.push('/admin' as any) },
               { label: 'Şifre Değiştir', icon: <Lock size={20} color="#10b981" /> },
               { label: 'Bildirimler', icon: <Bell size={20} color="#f59e0b" /> },
               { label: 'Uygulama Ayarları', icon: <Settings size={20} color="#6366f1" /> }

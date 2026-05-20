@@ -4,11 +4,14 @@ import { ThemedText } from '../themed-text';
 import { Colors } from '../../constants/theme';
 import { GradientView } from './GradientView';
 
+import { TouchableOpacity } from 'react-native';
+
 interface MessageBubbleProps {
   content: string;
   sender: string;
   isMe: boolean;
   timestamp: string;
+  onPress?: () => void;
 }
 
 export const MessageBubble: React.FC<MessageBubbleProps> = ({
@@ -16,9 +19,15 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
   sender,
   isMe,
   timestamp,
+  onPress,
 }) => {
   return (
-    <View style={[styles.container, isMe ? styles.myContainer : styles.otherContainer]}>
+    <TouchableOpacity 
+      activeOpacity={0.8}
+      onPress={onPress}
+      disabled={!onPress}
+      style={[styles.container, isMe ? styles.myContainer : styles.otherContainer]}
+    >
       {!isMe && <ThemedText style={styles.senderName}>{sender}</ThemedText>}
       
       {isMe ? (
@@ -32,7 +41,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({
       )}
       
       <ThemedText style={styles.timestamp}>{timestamp}</ThemedText>
-    </View>
+    </TouchableOpacity>
   );
 };
 

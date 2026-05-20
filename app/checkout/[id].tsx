@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, ScrollView, Modal, Animated } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CreditCard, Apple, Globe, CheckCircle2, ArrowLeft, ShieldCheck } from 'lucide-react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import { GlowBackground } from '../../src/shared/components/GlowBackground';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Apple, ArrowLeft, CheckCircle2, CreditCard, Globe, ShieldCheck } from 'lucide-react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { authManager } from '../../src/features/auth/Auth.manager';
-import { useEffect } from 'react';
+import { GlowBackground } from '../../src/shared/components/GlowBackground';
 
 export default function CheckoutScreen() {
   const router = useRouter();

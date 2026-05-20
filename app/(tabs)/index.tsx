@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Search, Filter as FilterIcon } from 'lucide-react-native';
 import { BlurView } from 'expo-blur';
+import { useRouter } from 'expo-router';
 import { Colors } from '../../constants/theme';
 import { EventCard } from '../../components/ui/EventCard';
 import { GradientView } from '../../components/ui/GradientView';
@@ -34,6 +35,7 @@ const CITIES = [
 ];
 
 export default function ExploreScreen() {
+  const router = useRouter();
   const [events, setEvents] = useState<IEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -141,7 +143,7 @@ export default function ExploreScreen() {
         {/* Event List */}
         <FlatList
           data={filteredEvents}
-          keyExtractor={(item) => item.id}
+          keyExtractor={(item: any, index) => item.id || item._id || index.toString()}
           renderItem={({ item }) => (
             <EventCard 
               title={item.name}
@@ -150,6 +152,7 @@ export default function ExploreScreen() {
               city={item.city}
               price={item.price || 0}
               category={item.category}
+              onPress={() => router.push(`/checkout/${item.id}` as any)}
             />
           )}
           contentContainerStyle={styles.listContent}

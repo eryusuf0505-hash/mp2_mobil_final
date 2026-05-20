@@ -34,6 +34,10 @@ const eventSchema = new mongoose.Schema({
   participants: [{
     type: String
   }],
+  iban: {
+    type: String,
+    required: false
+  },
   ...baseSchemaFields
 }, baseSchemaOptions);
 

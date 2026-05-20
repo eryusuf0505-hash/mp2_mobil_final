@@ -51,8 +51,8 @@ export const EventCard: React.FC<EventCardProps> = ({
 
         <View style={styles.footer}>
           <ThemedText style={styles.price}>{price === 0 || price === '0' ? 'Ücretsiz' : `₺${price}`}</ThemedText>
-          <Pressable style={styles.button}>
-            <ThemedText style={styles.buttonText}>İncele</ThemedText>
+          <Pressable style={styles.button} onPress={onPress}>
+            <ThemedText style={styles.buttonText}>Bilet Satın Al</ThemedText>
           </Pressable>
         </View>
       </View>
